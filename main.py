@@ -3,9 +3,10 @@ from secret import *
 from modules.TaskManager import TaskManager
 
 bot = telebot.TeleBot(TOKEN)
-manager = TaskManager()
+manager = TaskManager('data.json')
 
 cache = {}
+
 
 @bot.message_handler(commands=['start'])
 def send_message(message):
@@ -37,20 +38,16 @@ def process_desc(message):
     try:
         chat_id = message.chat.id
         cache[str(chat_id)]['desc'] = message.text
-        manager.create_task(cache[str(chat_id)]['name'], cache[str(chat_id)]['desc'])
+        manager.create_task(str(chat_id), cache[str(chat_id)]['name'], cache[str(chat_id)]['desc'])
+        manager.save_file()
         bot.reply_to(message, 'Задача успешно добавлена!')
     except Exception as e:
         bot.reply_to(message, 'что-то не так')
 
+
 @bot.message_handler(commands=['show_tasks', 'show'])
-def create_task(message):
-    tasks = manager.get_tasks()
-    tasks_in_str = ''
-    for task in tasks:
-        tasks_in_str += f'{task["name"]}: {task["desc"]}\n'
-    bot.send_message(message.chat.id, f'Задачи:\n{tasks_in_str}')
+def show_task(message):
+    bot.send_message(message.chat.id, manager.get_tasks_in_str(str(message.chat.id)))
 
 
 bot.infinity_polling()
-
-
