@@ -16,7 +16,6 @@ def send_message(message):
 def create_task(message):
     try:
         chat_id = message.chat.id
-        name = message.text
         cache[str(chat_id)] = {}
         msg = bot.reply_to(message, 'Введите название задачи')
         bot.register_next_step_handler(msg, process_name)
@@ -53,3 +52,5 @@ def create_task(message):
 
 
 bot.infinity_polling()
+
+
